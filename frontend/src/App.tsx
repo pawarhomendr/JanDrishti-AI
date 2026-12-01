@@ -40,10 +40,12 @@ export function App() {
 
   return (
     <div className="flex h-screen bg-[#F5F7FA] font-sans overflow-hidden text-slate-800">
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <nav aria-label="Main Navigation">
+        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      </nav>
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <Header title={titles[activeTab] || 'JanDrishti AI'} />
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto p-6 focus:outline-none" tabIndex={-1} aria-label="Main Content Area">
           {renderContent()}
         </main>
       </div>
