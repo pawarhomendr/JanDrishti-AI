@@ -1,15 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { apiClient } from '../services/api';
-import { TrendingUp, Users, GitMerge, ShieldCheck, Activity, AlertTriangle, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { TrendingUp, Users, GitMerge, ShieldCheck, Activity, AlertTriangle, ArrowUpRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 
 export const DashboardPage: React.FC = () => {
   const [kpis, setKpis] = useState<any>(null);
   const [clusters, setClusters] = useState<any[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiClient.getKPIs().then(setKpis);
-    apiClient.getClusters().then(setClusters);
+    apiClient.getKPIs()
+      .then(setKpis)
+      .catch(err => setError(err.message));
+    apiClient.getClusters()
+      .then(setClusters)
+      .catch(() => {});
   }, []);
 
   const timeSeriesData = [
@@ -32,24 +37,35 @@ export const DashboardPage: React.FC = () => {
 
   const COLORS = ['#2563EB', '#14243A', '#D97706', '#16A34A', '#9333EA', '#64748B'];
 
+  if (error) {
+    return (
+      <div className="p-8 bg-red-50 border border-red-200 rounded-2xl text-center space-y-3">
+        <AlertCircle className="w-10 h-10 text-red-600 mx-auto" />
+        <h3 className="text-lg font-bold text-red-900">API Connection Unavailable</h3>
+        <p className="text-sm text-red-700 max-w-md mx-auto">{error}</p>
+        <p className="text-xs text-slate-500">Please ensure the FastAPI backend is running and `VITE_API_BASE_URL` is correctly configured.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 pb-12">
       {/* Banner */}
       <div className="bg-gradient-to-r from-[#14243A] via-[#1e3a5f] to-[#2563EB] rounded-2xl p-6 text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="inline-block bg-blue-500/30 text-blue-200 text-xs px-3 py-1 rounded-full font-semibold uppercase tracking-wider mb-2">
-            CM Helpline 181 Intelligence Hub
+            CM Helpline 181 Synthetic Demonstration
           </div>
           <h2 className="text-2xl font-extrabold tracking-tight">From Complaints to Causes. From Causes to Prevention.</h2>
           <p className="text-slate-300 text-sm mt-1 max-w-2xl">
-            AI-powered governance platform identifying recurring public grievance patterns, uncovering root causes, and tracking preventive interventions across Madhya Pradesh.
+            AI-powered governance intelligence platform identifying recurring public grievance patterns, uncovering root causes, and tracking preventive interventions across Madhya Pradesh.
           </p>
         </div>
         <div className="bg-white/10 backdrop-blur-md px-5 py-4 rounded-xl border border-white/20 text-right min-w-[200px]">
           <div className="text-xs text-blue-200 font-medium">Active Intelligence Model</div>
           <div className="text-lg font-bold text-white">DBSCAN + TF-IDF v2.4</div>
           <div className="text-[11px] text-emerald-400 font-semibold mt-1 flex items-center justify-end gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" /> 550 Records Analyzed
+            <CheckCircle2 className="w-3.5 h-3.5" /> Synthetic Demo Data (550 Records)
           </div>
         </div>
       </div>
@@ -59,7 +75,7 @@ export const DashboardPage: React.FC = () => {
         <div className="bg-white p-5 rounded-xl shadow-xs border border-slate-200 flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Analyzed</p>
-            <h3 className="text-3xl font-bold text-slate-800 mt-1">{kpis?.total_analyzed || 550}</h3>
+            <h3 className="text-3xl font-bold text-slate-800 mt-1">{kpis?.total_analyzed || '—'}</h3>
             <p className="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1">
               <ArrowUpRight className="w-3.5 h-3.5" /> +12% vs last month
             </p>
@@ -72,7 +88,7 @@ export const DashboardPage: React.FC = () => {
         <div className="bg-white p-5 rounded-xl shadow-xs border border-slate-200 flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Recurring Grievances</p>
-            <h3 className="text-3xl font-bold text-slate-800 mt-1">{kpis?.recurring_pct || 31.8}%</h3>
+            <h3 className="text-3xl font-bold text-slate-800 mt-1">{kpis?.recurring_pct !== undefined ? `${kpis.recurring_pct}%` : '—'}</h3>
             <p className="text-xs text-amber-600 font-medium mt-1">Systemic pattern detected</p>
           </div>
           <div className="p-3 bg-amber-50 text-amber-600 rounded-xl">
@@ -83,7 +99,7 @@ export const DashboardPage: React.FC = () => {
         <div className="bg-white p-5 rounded-xl shadow-xs border border-slate-200 flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Root-Cause Clusters</p>
-            <h3 className="text-3xl font-bold text-slate-800 mt-1">{kpis?.clusters_count || 5}</h3>
+            <h3 className="text-3xl font-bold text-slate-800 mt-1">{kpis?.clusters_count || '—'}</h3>
             <p className="text-xs text-blue-600 font-medium mt-1">Active systemic issues</p>
           </div>
           <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
@@ -93,9 +109,9 @@ export const DashboardPage: React.FC = () => {
 
         <div className="bg-white p-5 rounded-xl shadow-xs border border-slate-200 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Intervention Success</p>
-            <h3 className="text-3xl font-bold text-slate-800 mt-1">{kpis?.completion_rate || 74.5}%</h3>
-            <p className="text-xs text-emerald-600 font-medium mt-1">Repeat complaint drop</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Simulated Model Score</p>
+            <h3 className="text-3xl font-bold text-slate-800 mt-1">{kpis?.completion_rate || '—'}%</h3>
+            <p className="text-xs text-emerald-600 font-medium mt-1">Simulated outcome rate</p>
           </div>
           <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
             <ShieldCheck className="w-6 h-6" />
@@ -110,9 +126,9 @@ export const DashboardPage: React.FC = () => {
           <div className="flex justify-between items-center mb-4">
             <div>
               <h3 className="text-base font-bold text-slate-800">Grievance Volume & Repeat Trends</h3>
-              <p className="text-xs text-slate-500">Tracking overall submissions vs detected systemic repeat grievances</p>
+              <p className="text-xs text-slate-500">Tracking illustrative synthetic submissions vs detected repeat grievances</p>
             </div>
-            <span className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-medium">Last 6 Months</span>
+            <span className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-medium">Synthetic Chart Data</span>
           </div>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -141,7 +157,7 @@ export const DashboardPage: React.FC = () => {
         {/* Department Distribution Donut */}
         <div className="bg-white p-6 rounded-xl shadow-xs border border-slate-200">
           <h3 className="text-base font-bold text-slate-800 mb-1">Department Distribution</h3>
-          <p className="text-xs text-slate-500 mb-4">Grievance volume by line department</p>
+          <p className="text-xs text-slate-500 mb-4">Illustrative volume by line department</p>
           <div className="h-64 w-full flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>

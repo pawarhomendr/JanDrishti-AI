@@ -8,15 +8,21 @@ import pandas as pd
 
 app = FastAPI(title="JanDrishti AI API", version="1.0.0")
 
+# Configure CORS: Read explicit origins from FRONTEND_ORIGINS env var, default to localhost development
+frontend_origins = os.getenv("FRONTEND_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173")
+origins = [o.strip() for o in frontend_origins.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-DATA_PATH = "data/synthetic/grievances.json"
+# Use absolute path to locate data file reliably across hosting environments (Render / local)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.normpath(os.path.join(BASE_DIR, "..", "data", "synthetic", "grievances.json"))
 
 def load_grievances():
     if not os.path.exists(DATA_PATH):
@@ -26,7 +32,12 @@ def load_grievances():
 
 @app.get("/")
 def read_root():
-    return {"status": "online", "platform": "JanDrishti AI", "tagline": "From Complaints to Causes. From Causes to Prevention."}
+    return {
+        "status": "online",
+        "platform": "JanDrishti AI",
+        "tagline": "From Complaints to Causes. From Causes to Prevention.",
+        "disclaimer": "Synthetic demonstration dataset - Madhya Pradesh CM Helpline 181 pattern simulation."
+    }
 
 @app.get("/api/kpis")
 def get_kpis():
@@ -55,8 +66,8 @@ def get_grievances(
     department: Optional[str] = None,
     district: Optional[str] = None,
     status: Optional[str] = None,
-    limit: int = 100,
-    offset: int = 0
+    limit: int = Query(100, ge=1, le=1000),
+    offset: int = Query(0, ge=0)
 ):
     data = load_grievances()
     df = pd.DataFrame(data)
@@ -100,7 +111,7 @@ def get_clusters():
                 "Unauthorized booster pumps installed by residents upstream.",
                 "Scheduled maintenance delays by municipal contractor."
             ],
-            "confidence_level": "High (89%)",
+            "confidence_level": "High (89%) - Simulated Clustering",
             "verification_steps": [
                 "Inspect local pipeline network using pressure loggers.",
                 "Review water-distribution pump logs at main municipal station."
@@ -126,7 +137,7 @@ def get_clusters():
                 "Aging copper winding insulation.",
                 "High ambient summer temperature stress."
             ],
-            "confidence_level": "Medium-High (84%)",
+            "confidence_level": "Medium-High (84%) - Simulated Clustering",
             "verification_steps": [
                 "Perform thermal imaging audit on sector transformers.",
                 "Check feeder meter load readings."
@@ -152,7 +163,7 @@ def get_clusters():
                 "Beneficiary life-certificate annual submission pending.",
                 "District treasury fund allocation lag."
             ],
-            "confidence_level": "High (91%)",
+            "confidence_level": "High (91%) - Simulated Clustering",
             "verification_steps": [
                 "Audit pending Aadhaar linkage status in Samagra portal.",
                 "Coordinate with lead bank district coordinator."
@@ -177,7 +188,7 @@ def get_clusters():
             "alternative_explanations": [
                 "Heavy commercial truck movement violating weight limits."
             ],
-            "confidence_level": "Medium (78%)",
+            "confidence_level": "Medium (78%) - Simulated Clustering",
             "verification_steps": [
                 "Core-cut sample testing of road layers.",
                 "Inspect underground storm-water drainage integrity."
@@ -202,7 +213,7 @@ def get_clusters():
             "alternative_explanations": [
                 "Commercial shopkeepers dumping waste directly into open drains."
             ],
-            "confidence_level": "High (86%)",
+            "confidence_level": "High (86%) - Simulated Clustering",
             "verification_steps": [
                 "GPS tracking audit of zone collection vehicles.",
                 "Issue notices to commercial establishments."
@@ -222,7 +233,7 @@ def get_interventions():
             "suggested_intervention": "Conduct pipeline pressure audit and replace damaged sectional valve near main square.",
             "responsible_department": "Public Health Engineering (PHE)",
             "priority": "High",
-            "expected_outcome": "30% reduction in repeat water complaints within 30 days.",
+            "expected_outcome": "30% projected reduction in repeat water complaints within 30 days.",
             "suggested_timeline": "7 Days",
             "verification_method": "Post-repair pressure monitoring and citizen feedback sampling.",
             "status": "In Progress",
@@ -321,7 +332,7 @@ def assistant_query(payload: Dict[str, Any]):
         count = len(df[df["category"] == "Pension"])
         return {
             "answer": f"Pension grievances total {count} records. Gwalior (Lashkar Zone 3) shows a recurring cluster of 31 cases (Cluster CLU-003) due to Aadhaar-bank seeding mismatches. Recommended action: Special bank re-seeding camp (Intervention INT-003, now Completed with repeat rate dropping from 91% to 8.2%).",
-            "metrics": {"total_pension_grievances": count, "cluster": "CLU-003", "success_rate": "89% improvement"},
+            "metrics": {"total_pension_grievances": count, "cluster": "CLU-003", "success_rate": "Simulated outcome model"},
             "disclaimer": "Observation derived from district treasury and grievance correlation."
         }
     elif "district" in query or "indore" in query or "bhopal" in query:
@@ -348,4 +359,5 @@ def assistant_query(payload: Dict[str, Any]):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    port = int(os.environ.get("PORT", "8000"))
+    uvicorn.run(app, host="0.0.0.0", port=port)

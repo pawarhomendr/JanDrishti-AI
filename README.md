@@ -58,13 +58,30 @@ npm run dev
 
 ---
 
+## 🌐 Deployment Instructions
+
+### Render (Backend FastAPI)
+1. Push your repository to GitHub.
+2. Create a new **Web Service** on [Render](https://render.com) connected to your repository.
+3. Render will automatically detect `render.yaml`.
+4. Set environment variable `FRONTEND_ORIGINS` to your Vercel frontend URL.
+
+### Vercel (Frontend React + Vite)
+1. Import your repository into [Vercel](https://vercel.com).
+2. Set Build Command: `npm run build`
+3. Set Output Directory: `dist`
+4. Set Environment Variable: `VITE_API_BASE_URL = https://your-render-backend-url.onrender.com/api`
+
+---
+
 ## 🧪 Running Automated Tests
 ```powershell
-pytest backend/tests/test_api.py -v
+python -m pytest backend/tests/test_api.py -v
 ```
 
 ---
 
 ## 🛡️ Security & Governance Disclaimers
-- **Synthetic Data Disclaimer:** The platform operates on realistic synthetic demonstration data mimicking CM Helpline 181 patterns. It has no live connection to actual Madhya Pradesh government databases.
+- **Synthetic Data Disclaimer:** The platform operates on realistic synthetic demonstration data mimicking CM Helpline 181 patterns. **There is no live connection or integration with actual Madhya Pradesh government databases.**
 - **Human-in-the-Loop:** AI-generated root-cause hypotheses and preventive recommendations require manual departmental officer verification and approval before official government action. No automated punitive measures are executed.
+- **Known Limitations:** Geographical maps use simulated coordinate nodes rather than live GIS vector layers.

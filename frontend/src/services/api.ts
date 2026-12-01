@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_BASE = 'http://127.0.0.1:8000/api';
+// Use environment variable VITE_API_BASE_URL if provided, otherwise default to local development port 8000
+const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
 
 export const apiClient = {
   async getKPIs() {
@@ -8,14 +9,8 @@ export const apiClient = {
       const res = await axios.get(`${API_BASE}/kpis`);
       return res.data;
     } catch (e) {
-      return {
-        total_analyzed: 550,
-        recurring_pct: 31.8,
-        clusters_count: 5,
-        interventions_count: 5,
-        completion_rate: 74.5,
-        active_hotspots: 8
-      };
+      console.error("API Error (getKPIs):", e);
+      throw new Error("Unable to connect to JanDrishti AI Intelligence Backend.");
     }
   },
 
@@ -24,7 +19,8 @@ export const apiClient = {
       const res = await axios.get(`${API_BASE}/grievances`, { params });
       return res.data;
     } catch (e) {
-      return { items: [], total: 0 };
+      console.error("API Error (getGrievances):", e);
+      throw new Error("Unable to load grievances from backend API.");
     }
   },
 
@@ -33,7 +29,8 @@ export const apiClient = {
       const res = await axios.get(`${API_BASE}/clusters`);
       return res.data;
     } catch (e) {
-      return [];
+      console.error("API Error (getClusters):", e);
+      throw new Error("Unable to load root-cause clusters.");
     }
   },
 
@@ -42,7 +39,8 @@ export const apiClient = {
       const res = await axios.get(`${API_BASE}/interventions`);
       return res.data;
     } catch (e) {
-      return [];
+      console.error("API Error (getInterventions):", e);
+      throw new Error("Unable to load preventive interventions.");
     }
   },
 
@@ -51,10 +49,11 @@ export const apiClient = {
       const res = await axios.post(`${API_BASE}/assistant`, { query });
       return res.data;
     } catch (e) {
+      console.error("API Error (askAssistant):", e);
       return {
-        answer: "Connected offline fallback: JanDrishti AI identifies systemic patterns in public grievances to drive preventive governance.",
+        answer: "Backend service currently unavailable. Please verify API connectivity.",
         metrics: {},
-        disclaimer: "Offline mode."
+        disclaimer: "Synthetic demonstration offline mode."
       };
     }
   }
