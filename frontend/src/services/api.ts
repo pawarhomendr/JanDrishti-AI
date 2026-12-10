@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-// Use environment variable VITE_API_BASE_URL if provided, otherwise default to local development port 8000
-const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
+// Use environment variable VITE_API_BASE_URL if provided, otherwise default based on PROD/MODE
+const isProdOrPreview = (import.meta as any).env?.PROD || (import.meta as any).env?.MODE === 'production' || (import.meta as any).env?.MODE === 'preview';
+const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || (isProdOrPreview ? 'https://jandrishti-ai-api.onrender.com/api' : 'http://127.0.0.1:8000/api');
 
 export const apiClient = {
   async getKPIs() {
